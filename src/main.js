@@ -10,6 +10,10 @@ import { settings } from "./content/settings.js";
 import { initTooltips, setTooltip } from "./tooltip.js";
 import { recalculateEffects, addTitle } from "./effects.js";
 
+const version = "v0.0.6.1";
+const changelog_link = document.getElementById("changelog-link");
+changelog_link.innerHTML = `&nbsp;${version}&nbsp;`
+
 const name_input = document.getElementById("character-name-input");
 name_input.value = character.name;
 name_input.addEventListener("change", () => character.name = name_input.value.toString().trim().length > 0 ? name_input.value : "Player");
