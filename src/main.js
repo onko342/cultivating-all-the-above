@@ -1,7 +1,8 @@
 ﻿"use strict";
 
 import { character } from "./character.js";
-import { updateBoxUnlocks, initTabs, formatNumber, bindDisplay, updateAllDisplays, styledSpan, applyCompactSettings } from "./display.js";
+import { initTabs, formatNumber, bindDisplay, updateAllDisplays, styledSpan, applyCompactSettings } from "./display.js";
+import { applyConditions } from "./conditions.js";
 import { initLocalization, applyTranslationsToDOM, t, tHTML } from "./localization.js";
 import { initStatsPage } from "./stats_page.js";
 import { leveling } from "./content/leveling.js";
@@ -14,6 +15,8 @@ name_input.value = character.name;
 name_input.addEventListener("change", () => character.name = name_input.value.toString().trim().length > 0 ? name_input.value : "Player");
 
 async function init() {
+    applyConditions();
+
     try {
         await initLocalization();
         applyTranslationsToDOM();
@@ -27,7 +30,6 @@ async function init() {
         character.unlockBox(box);
     })
 
-    updateBoxUnlocks();
     initTabs();
     initTooltips();
     initStatsPage();

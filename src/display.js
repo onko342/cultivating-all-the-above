@@ -3,6 +3,7 @@
 import { t, rawHTML, escapeHTML } from "./localization.js";
 import { character } from "./character.js";
 import { settings } from "./content/settings.js";
+import { applyConditions } from "./conditions.js";
 
 const display_bindings = {};
 
@@ -72,25 +73,9 @@ export function bindDisplay(key, element_id, getText, { html = false, style_grou
         html: html,
         style_group: style_group,
         getStyle: getStyle,
-        show_if: show_if,
         fit_text: fit_text,
     };
     if (fit_text && element) fit_observer.observe(element);
-    updateDisplay(key);
-}
-
-/**
- * Binds only an element's visibility (for containers whose content is managed elsewhere).
- * @param {string} key Unique key, e.g. "stat_group_mind"
- * @param {string} element_id ID of the element to show/hide
- * @param {() => boolean} show_if Returns whether the element is visible
- */
-export function bindVisibility(key, element_id, show_if) {
-    display_bindings[key] = {
-        type: "visibility",
-        element: document.getElementById(element_id),
-        show_if: show_if,
-    };
     updateDisplay(key);
 }
 
@@ -125,7 +110,6 @@ export function bindBar(key, element_id, { getCurrent, getMax, getText, show_if 
         getCurrent: getCurrent,
         getMax: getMax,
         getText: getText,
-        show_if: show_if,
     };
     updateDisplay(key);
 }
@@ -133,9 +117,6 @@ export function bindBar(key, element_id, { getCurrent, getMax, getText, show_if 
 export function updateDisplay(key) {
     const binding = display_bindings[key];
     if (!binding || !binding.element) return;
-
-    if (binding.show_if) binding.element.hidden = !binding.show_if();
-    if (binding.type === "visibility") return;
 
     if (binding.type === "bar") {
         const max = binding.getMax();
@@ -172,26 +153,8 @@ export function applyCompactSettings() {
 }
 
 export function updateAllDisplays() {
+    applyConditions(); //first, since some display text depends on what is visible
     Object.keys(display_bindings).forEach(updateDisplay);
-}
-
-const box_elements = {
-    stats_box: document.getElementById('stats-box'),
-    inventory_box: document.getElementById('inventory-box'),
-    skills_box: document.getElementById('skills-box'),
-    log_box: document.getElementById('log-box'),
-    location_top_box: document.getElementById('location-top-box'),
-    cultivation_box: document.getElementById('cultivation-box'),
-    misc_box: document.getElementById('misc-box'),
-}
-
-export function updateBoxUnlocks() {
-    for (const [unlock_key, box_element] of Object.entries(box_elements)) {
-        if (!box_element) continue;
-
-        const is_unlocked = character.box_unlocks[unlock_key];
-        box_element.classList.toggle('is-unlocked', is_unlocked);
-    }
 }
 
 export function initTabs() {

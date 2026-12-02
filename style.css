@@ -94,13 +94,17 @@ body {
 .game-box {
     background: var(--box-gradient);
     border: 5px outset var(--box-border-color);
-    opacity: 0;
-    transition: opacity 0.5s ease
 }
 
-.game-box.is-unlocked {
-    opacity: 1;
+/* Faded until their condition is met (see applyConditions). They still take up space. */
+[data-fade-until] {
+    opacity: 0;
+    transition: opacity 0.5s ease;
 }
+
+    [data-fade-until].is-unlocked {
+        opacity: 1;
+    }
 
 .resizable-box {
     resize: vertical;

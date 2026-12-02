@@ -186,12 +186,33 @@ character.box_unlocks = {
     //add other UI unlocks here
 }
 
+//Only tabs that start locked are listed; the rest are always available
 character.tab_unlocks = {
-
+    //stats box
+    equipment: false,
+    stats_detailed: false,
+    //location top box
+    cultivation_world: false,
+    //central box
+    craft: false,
+    combat: false,
+    gather: false,
+    train: false,
+    cultivate: false,
+    //cultivation box
+    body_cultivation: false,
+    soul_cultivation: false,
+    bloodline: false,
+    stellar_cultivation: false,
+    //skills box
+    techniques: false,
+    arts: false,
+    //misc box
+    bestiary: false,
 }
 
 character.global_flags = {
-    //note: flags don't update displays by themselves, updateDisplay or updateAllDisplays has to be called whenever the flag is set
+    //note: flags don't update displays by themselves, updateAllDisplays has to be called whenever the flag is set
     //flags are for important gameplay triggers and story progression, not for skill/title/progression perks!
     //directly included in saves
     character_creation_complete: false,
@@ -227,6 +248,10 @@ character.refreshPerks = function () {
 
 character.unlockBox = function (key) {
     character.box_unlocks[key] = true;
+}
+
+character.unlockTab = function (key) {
+    character.tab_unlocks[key] = true;
 }
 
 character.setFlag = function (key, state) {

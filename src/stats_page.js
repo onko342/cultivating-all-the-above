@@ -4,7 +4,7 @@ import { character } from "./character.js";
 import { titles } from "./content/titles.js";
 import { leveling } from "./content/leveling.js";
 import { getRarityName } from "./content/rarities.js";
-import { bindDisplay, bindVisibility, bindBar, updateDisplay, setStyleClass, formatNumber, applyCompactSettings, styledSpan } from "./display.js";
+import { bindDisplay, bindBar, updateDisplay, setStyleClass, formatNumber, applyCompactSettings, styledSpan } from "./display.js";
 import { t, tHTML, unwrapHTML, escapeHTML } from "./localization.js";
 import { settings } from "./content/settings.js";
 import { getLeagueTier, getNextLeagueTier } from "./content/ranking.js";
@@ -143,10 +143,9 @@ const ranking_max_digits = 30;
 const bar_max_digits_full = 12;
 const bar_max_digits_half = bar_max_digits_full / 2; //6, formatNumber's default
 
-function resourceBar(key, current_stat, max_stat, { show_if = null, pair = null } = {}) {
+function resourceBar(key, current_stat, max_stat, { pair = null } = {}) {
     return {
         key: key,
-        show_if: show_if,
         pair: pair,
         resource: current_stat, //the resource's name inside stat keys, e.g. "health" for "health_regen_flat"
         getCurrent: () => character.stats.total[current_stat],
@@ -162,7 +161,6 @@ function resourceBar(key, current_stat, max_stat, { show_if = null, pair = null 
 const bar_definitions = [
     {
         key: "xp",
-        show_if: null,
         pair: null,
         resource: null, //no regeneration
         getCurrent: () => leveling.current_xp,
@@ -173,15 +171,14 @@ const bar_definitions = [
     resourceBar("hp", "health", "max_health"),
     resourceBar("st", "stamina", "max_stamina", { pair: "mp" }),
     resourceBar("mp", "mana", "max_mana", { pair: "st" }),
-    resourceBar("qi", "inner_qi", "max_inner_qi", { show_if: () => character.global_flags.inner_qi_unlocked, pair: "sp" }),
-    resourceBar("sp", "spirit", "max_spirit", { show_if: () => character.global_flags.spirit_unlocked, pair: "qi" }),
+    resourceBar("qi", "inner_qi", "max_inner_qi", { pair: "sp" }),
+    resourceBar("sp", "spirit", "max_spirit", { pair: "qi" }),
 ];
 
 //A bar is drawn at half width when the compact layout is on and the bar it shares a row with is visible too
 function isHalfWidthBar(definition) {
     if (!settings.compact_bars || !definition.pair) return false;
-    const partner = bar_definitions.find((other) => other.key === definition.pair);
-    return !partner.show_if || partner.show_if();
+    return !document.getElementById(`bar-${definition.pair}`).hidden;
 }
 
 //Regeneration shown as "+1.5" or "-2" (more decimals for tiny amounts so they don't show up as 0)
@@ -229,11 +226,10 @@ function getBarTooltip(definition) {
 
 function initBars() {
     bar_definitions.forEach((definition) => {
-        const { key, getCurrent, getMax, show_if } = definition;
+        const { key, getCurrent, getMax } = definition;
         bindBar(`bar_${key}`, `bar-${key}`, {
             getCurrent: getCurrent,
             getMax: getMax,
-            show_if: show_if,
             getText: () => {
                 const max_digits = isHalfWidthBar(definition) ? bar_max_digits_half : bar_max_digits_full;
                 let text = t("ui.stats_box.bar_text", {
@@ -257,7 +253,7 @@ function initBars() {
 const stat_group_definitions = [
     { key: "body", color: "body", stats: ["strength", "constitution", "agility"] },
     { key: "essence", color: "essence", stats: ["affinity", "capacity", "flow"] },
-    { key: "mind", color: "mind", stats: ["ego", "resilience", "charm"], show_if: () => character.global_flags.mind_stats_unlocked },
+    { key: "mind", color: "mind", stats: ["ego", "resilience", "charm"], hide_until: "mind_stats" },
     { key: "special", color: "special", stats: ["luck", "talent", "comprehension"] },
     { key: "offense", color: "derived", stats: ["attack_power", "attack_speed", "cast_speed"] },
     { key: "defense", color: "derived", stats: ["defense", "hit_score", "dodge_score"] },
@@ -364,10 +360,11 @@ function getStatTooltip(stat_key) {
 function initStatGroups() {
     const area = document.getElementById("stat-group-area");
 
-    stat_group_definitions.forEach(({ key, color, stats, show_if }) => {
+    stat_group_definitions.forEach(({ key, color, stats, hide_until }) => {
         const row = document.createElement("div");
         row.id = `stat-group-${key}`;
         row.className = `stat-group stat-group-${color}`;
+        if (hide_until) row.dataset.hideUntil = hide_until;
 
         //every stat gets a slot (the grid item, holds the padding and divider) around the cell (the text that gets fitted)
         stats.forEach((stat_key) => {
@@ -382,8 +379,6 @@ function initStatGroups() {
             row.appendChild(slot);
         });
         area.appendChild(row); //must be in the document before binding
-
-        if (show_if) bindVisibility(`stat_group_${key}`, row.id, show_if);
 
         stats.forEach((stat_key) => {
             bindDisplay(`stat_${stat_key}`, `stat-${stat_key.replaceAll("_", "-")}`,
@@ -491,13 +486,13 @@ export function initStatsPage() {
     //PLACEHOLDERS: realm tracking doesn't exist yet. Replace with the character's actual realms once cultivation content is implemented
     bindDisplay("realm_qi", "realm-qi-line",
         () => t(`${placeholder_realm_qi}.name`),
-        { show_if: () => character.global_flags.inner_qi_unlocked, fit_text: true }
+        { fit_text: true }
     );
     setTooltip("realm-qi-line", () => getRealmTooltip(placeholder_realm_qi));
 
     bindDisplay("realm_body", "realm-body-line",
         () => t(`${placeholder_realm_body}.name`),
-        { show_if: () => character.global_flags.body_cultivation_unlocked, fit_text: true }
+        { fit_text: true }
     );
     setTooltip("realm-body-line", () => getRealmTooltip(placeholder_realm_body));
 

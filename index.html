@@ -14,7 +14,7 @@
 <body>
     <main class="dashboard-flex-container">
         <section>
-            <div id="stats-box" class="game-box">
+            <div id="stats-box" class="game-box" data-fade-until="box_stats">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <div class="tab-panel active-tab" data-tab-panel="stats-core">
@@ -28,8 +28,8 @@
                             </div>
                             <div id="realm-area" class="stat-area realm-area" data-compact-setting="compact_realms">
                                 <div class="stat-row">
-                                    <div id="realm-qi-line" class="realm-line" hidden></div>
-                                    <div id="realm-body-line" class="realm-line" hidden></div>
+                                    <div id="realm-qi-line" class="realm-line" data-hide-until="inner_qi" hidden></div>
+                                    <div id="realm-body-line" class="realm-line" data-hide-until="body_cultivation" hidden></div>
                                 </div>
                             </div>
                             <div id="bar-area" class="stat-area" data-compact-setting="compact_bars">
@@ -44,8 +44,8 @@
                                     <div id="bar-mp" class="stat-bar stat-bar-mp"></div>
                                 </div>
                                 <div class="stat-row">
-                                    <div id="bar-qi" class="stat-bar stat-bar-qi" hidden></div>
-                                    <div id="bar-sp" class="stat-bar stat-bar-sp" hidden></div>
+                                    <div id="bar-qi" class="stat-bar stat-bar-qi" data-hide-until="inner_qi" hidden></div>
+                                    <div id="bar-sp" class="stat-bar stat-bar-sp" data-hide-until="spirit" hidden></div>
                                 </div>
                             </div>
                             <div id="ranking-line" class="ranking-line"></div>
@@ -60,12 +60,12 @@
                     </div>
                     <div class="tab-buttons bottom-buttons">
                         <button class="tab-button active-tab" data-tab-target="stats-core" data-i18n="ui.stats_box.tab_button_stats">STAT</button>
-                        <button class="tab-button" data-tab-target="equipment" data-i18n="ui.stats_box.tab_button_equipment">EQMT</button>
-                        <button class="tab-button" data-tab-target="stats-detailed" data-i18n="ui.stats_box.tab_button_stats_detailed">DTLD</button>
+                        <button class="tab-button" data-tab-target="equipment" data-block-until="tab_equipment" data-i18n="ui.stats_box.tab_button_equipment">EQMT</button>
+                        <button class="tab-button" data-tab-target="stats-detailed" data-block-until="tab_stats_detailed" data-i18n="ui.stats_box.tab_button_stats_detailed">DTLD</button>
                     </div>
                 </div>
             </div>
-            <div id="inventory-box" class="game-box resizable-box">
+            <div id="inventory-box" class="game-box resizable-box" data-fade-until="box_inventory">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <!--This part has no tab switching buttons because it's only used by inventory-->
@@ -79,7 +79,7 @@
         </section>
 
         <section>
-            <div id="location-top-box" class="game-box resizable-box">
+            <div id="location-top-box" class="game-box resizable-box" data-fade-until="box_location_top">
                 <div class="tab-container">
                     <div class="tab-buttons top-buttons">
                         <button class="tab-button active-tab" data-tab-target="current" data-i18n="ui.location_top_box.tab_button_current">CURR</button>
@@ -97,7 +97,7 @@
                             <div class="tab-container">
                                 <div class="tab-buttons top-buttons">
                                     <button class="tab-button active-tab" data-tab-target="modern-world" data-i18n="ui.location_top_box.tab_button_modern">MDRN</button>
-                                    <button class="tab-button" data-tab-target="cultivation-world" data-i18n="ui.location_top_box.tab_button_cultivation">CTVN</button>
+                                    <button class="tab-button" data-tab-target="cultivation-world" data-block-until="tab_cultivation_world" data-i18n="ui.location_top_box.tab_button_cultivation">CTVN</button>
                                 </div>
                                 <div class="tab-content-area">
                                     <div class="tab-panel active-tab" data-tab-panel="modern-world">
@@ -113,7 +113,7 @@
                 </div>
             </div>
 
-            <div id="central-box" class="game-box is-unlocked resizable-box">
+            <div id="central-box" class="game-box resizable-box">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <div class="tab-panel" data-tab-panel="craft">
@@ -140,26 +140,26 @@
                         </div>
                     </div>
                     <div class="tab-buttons bottom-buttons">
-                        <button class="tab-button" data-tab-target="craft" data-i18n="ui.central_box.tab_button_craft">CRFT</button>
-                        <button class="tab-button" data-tab-target="combat" data-i18n="ui.central_box.tab_button_combat">CMBT</button>
-                        <button class="tab-button" data-tab-target="gather" data-i18n="ui.central_box.tab_button_gather">GTHR</button>
+                        <button class="tab-button" data-tab-target="craft" data-block-until="tab_craft" data-i18n="ui.central_box.tab_button_craft">CRFT</button>
+                        <button class="tab-button" data-tab-target="combat" data-block-until="tab_combat" data-i18n="ui.central_box.tab_button_combat">CMBT</button>
+                        <button class="tab-button" data-tab-target="gather" data-block-until="tab_gather" data-i18n="ui.central_box.tab_button_gather">GTHR</button>
                         <button class="tab-button active-tab" data-tab-target="location" data-i18n="ui.central_box.tab_button_location">LOCN</button>
-                        <button class="tab-button" data-tab-target="train" data-i18n="ui.central_box.tab_button_train">TRAN</button>
-                        <button class="tab-button" data-tab-target="cultivate" data-i18n="ui.central_box.tab_button_cultivate">CTVT</button>
+                        <button class="tab-button" data-tab-target="train" data-block-until="tab_train" data-i18n="ui.central_box.tab_button_train">TRAN</button>
+                        <button class="tab-button" data-tab-target="cultivate" data-block-until="tab_cultivate" data-i18n="ui.central_box.tab_button_cultivate">CTVT</button>
                     </div>
                 </div>
             </div>
         </section>
 
         <section>
-            <div id="cultivation-box" class="game-box resizable-box">
+            <div id="cultivation-box" class="game-box resizable-box" data-fade-until="box_cultivation">
                 <div class="tab-container">
                     <div class="tab-buttons top-buttons">
                         <button class="tab-button active-tab" data-tab-target="qi-cultivation" data-i18n-html="ui.cultivation_box.tab_button_qi_cultivation">&nbsp;QI&nbsp;</button>
-                        <button class="tab-button" data-tab-target="body-cultivation" data-i18n="ui.cultivation_box.tab_button_body_cultivation">BODY</button>
-                        <button class="tab-button" data-tab-target="soul-cultivation" data-i18n="ui.cultivation_box.tab_button_soul_cultivation">SOUL</button>
-                        <button class="tab-button" data-tab-target="bloodline" data-i18n="ui.cultivation_box.tab_button_bloodline">BDLN</button>
-                        <button class="tab-button" data-tab-target="stellar-cultivation" data-i18n="ui.cultivation_box.tab_button_stellar_cultivation">STLR</button>
+                        <button class="tab-button" data-tab-target="body-cultivation" data-block-until="tab_body_cultivation" data-i18n="ui.cultivation_box.tab_button_body_cultivation">BODY</button>
+                        <button class="tab-button" data-tab-target="soul-cultivation" data-block-until="tab_soul_cultivation" data-i18n="ui.cultivation_box.tab_button_soul_cultivation">SOUL</button>
+                        <button class="tab-button" data-tab-target="bloodline" data-block-until="tab_bloodline" data-i18n="ui.cultivation_box.tab_button_bloodline">BDLN</button>
+                        <button class="tab-button" data-tab-target="stellar-cultivation" data-block-until="tab_stellar_cultivation" data-i18n="ui.cultivation_box.tab_button_stellar_cultivation">STLR</button>
                     </div>
                     <div class="tab-content-area">
                         <div class="tab-panel active-tab" data-tab-panel="qi-cultivation">
@@ -181,7 +181,7 @@
                 </div>
             </div>
 
-            <div id="skills-box" class="game-box resizable-box">
+            <div id="skills-box" class="game-box resizable-box" data-fade-until="box_skills">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <div class="tab-panel active-tab" data-tab-panel="skills">
@@ -196,15 +196,15 @@
                     </div>
                     <div class="tab-buttons bottom-buttons">
                         <button class="tab-button active-tab" data-tab-target="skills" data-i18n="ui.skills_box.tab_button_skills">SKIL</button>
-                        <button class="tab-button" data-tab-target="techniques" data-i18n="ui.skills_box.tab_button_techniques">TECH</button>
-                        <button class="tab-button" data-tab-target="arts" data-i18n="ui.skills_box.tab_button_arts">ARTS</button>
+                        <button class="tab-button" data-tab-target="techniques" data-block-until="tab_techniques" data-i18n="ui.skills_box.tab_button_techniques">TECH</button>
+                        <button class="tab-button" data-tab-target="arts" data-block-until="tab_arts" data-i18n="ui.skills_box.tab_button_arts">ARTS</button>
                     </div>
                 </div>
             </div>
         </section>
 
         <section>
-            <div id="log-box" class="game-box resizable-box">
+            <div id="log-box" class="game-box resizable-box" data-fade-until="box_log">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <!--Only one tab here (no buttons): just the logs-->
@@ -216,7 +216,7 @@
                 </div>
             </div>
 
-            <div id="misc-box" class="game-box resizable-box">
+            <div id="misc-box" class="game-box resizable-box" data-fade-until="box_misc">
                 <div class="tab-container">
                     <div class="tab-content-area">
                         <div class="tab-panel active-tab" data-tab-panel="paths">
@@ -229,7 +229,7 @@
                     </div>
                     <div class="tab-buttons bottom-buttons">
                         <button class="tab-button active-tab" data-tab-target="paths" data-i18n="ui.misc_box.tab_button_paths">PATH</button>
-                        <button class="tab-button" data-tab-target="bestiary" data-i18n="ui.misc_box.tab_button_bestiary">BSTR</button>
+                        <button class="tab-button" data-tab-target="bestiary" data-block-until="tab_bestiary" data-i18n="ui.misc_box.tab_button_bestiary">BSTR</button>
                         <!--Misc stats removed from here because they'll do fine in detailed stats-->
                         <!--Other tabs here? When there is need for more-->
                     </div>
@@ -243,7 +243,7 @@
             <button class="status-item" id="save-button" data-tooltip-key="ui.status_bar.save_tooltip"><i class="material-symbols-outlined">save</i></button>
             <button class="status-item" id="export-button" data-tooltip-key="ui.status_bar.export_tooltip"><i class="material-symbols-outlined">download</i></button>
             <button class="status-item" id="import-button" data-tooltip-key="ui.status_bar.import_tooltip"><i class="material-symbols-outlined">upload</i></button>
-            <div class="status-item" id="changelog-button" data-tooltip-key="ui.status_bar.changelog_tooltip"><a href="changelog.html" target="_blank">&nbsp;v0.0.5.5&nbsp;</a></div>
+            <div class="status-item" id="changelog-button" data-tooltip-key="ui.status_bar.changelog_tooltip"><a href="changelog.html" target="_blank">&nbsp;v0.0.6.0&nbsp;</a></div>
         </div>
         <div class="status-bar-right">
             <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fonko342.github.io%2Fcultivating-all-the-above%2F&label=&icon=play-fill&color=%238540f5&message=&style=flat&tz=Asia%2FTaipei" data-tooltip-key="ui.status_bar.hitscounter_tooltip">

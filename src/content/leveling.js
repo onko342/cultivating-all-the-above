@@ -1,7 +1,7 @@
 ﻿"use strict";
 
 import { character } from "../character.js";
-import { updateDisplay } from "../display.js";
+import { updateDisplay, updateAllDisplays } from "../display.js";
 import { refreshTooltip } from "../tooltip.js";
 
 export const leveling = {};
@@ -164,7 +164,7 @@ leveling.addXP = function (XP) {
         leveled_up = true;
     }
     if (leveled_up) {
-        updateDisplay("level");
+        updateAllDisplays(); //level requirements of conditions may now be met
         refreshTooltip();
     }
     updateDisplay("bar_xp");
