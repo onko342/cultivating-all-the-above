@@ -127,7 +127,79 @@
       "import_invalid": "存檔無效或已損壞。",
       "import_newer": "存檔來自較新版本，請重新整理。",
       "confirm_import": "要用此存檔取代目前進度嗎？",
-      "confirm_replace_unreadable": "要覆寫無法讀取的存檔嗎？"
+      "confirm_replace_unreadable": "要覆寫無法讀取的存檔嗎？",
+      "confirm_reset": "這會永久重置所有進度和設定！請輸入「{text}」以確認。",
+      "reset_confirmation_text": "刪除",
+      "reset_cancelled": "輸入的文字不符，你的存檔安然無恙。"
+    },
+    "settings": {
+      "title": "設定",
+      "close": "關閉",
+      "sections": {
+        "general": "一般",
+        "display": "顯示",
+        "saves": "存檔"
+      },
+      "names": {
+        "language": "語言",
+        "number_type": "數字格式",
+        "compact_realms": "精簡境界",
+        "compact_bars": "精簡狀態條",
+        "autosave_interval": "自動存檔頻率",
+        "save_name": "存檔名稱",
+        "hard_reset": "完全重置"
+      },
+      "options": {
+        "language": {
+          "en-us": "English (US)",
+          "zh-tw": "繁體中文 (台灣)"
+        },
+        "number_type": {
+          "standard": "1.23M",
+          "chinese_t": "123萬",
+          "chinese_s": "123万",
+          "scientific": "1.23e6",
+          "emoji": "12.3▫️"
+        },
+        "autosave_interval": {
+          "0": "永不",
+          "10": "10秒",
+          "30": "30秒",
+          "60": "1分",
+          "300": "5分",
+          "900": "15分"
+        }
+      },
+      "buttons": {
+        "hard_reset": "刪除存檔"
+      },
+      "tooltips": {
+        "compact_realms": "每行顯示兩個修練境界。",
+        "compact_bars": "以更精簡的方式顯示部分資源條。",
+        "autosave_interval": "遊戲自動存檔的頻率。離開或隱藏頁面時也會存檔，除非設為「永不」。",
+        "save_name": "匯出存檔的檔案名稱。下列變數會被替換成對應的值，檔名不允許的字元會被移除。留空則恢復預設值。",
+        "hard_reset": "永久刪除存檔和所有設定，並重新開始。這會清除所有進度，如果之後可能想恢復，請先匯出存檔！"
+      },
+      "save_name_table": {
+        "variable": "變數",
+        "meaning": "意義",
+        "current_value": "目前"
+      },
+      "save_name_variables": {
+        "UTCYear": "年（UTC）",
+        "UTCMonth": "月（UTC）",
+        "UTCDay": "日（UTC）",
+        "UTCHour": "時（UTC）",
+        "UTCMinute": "分（UTC）",
+        "localYear": "年（當地時間）",
+        "localMonth": "月（當地時間）",
+        "localDay": "日（當地時間）",
+        "localHour": "時（當地時間）",
+        "localMinute": "分（當地時間）",
+        "second": "秒",
+        "playerName": "你的名字"
+      },
+      "save_name_preview": "範例：{name}"
     }
   },
   "stats": {

@@ -7,6 +7,7 @@ const FALLBACK_LANGUAGE = "en-us";
 
 let active_locale = {};
 let fallback_locale = {};
+let requested_language = null; //latest language passed to setLanguage
 
 async function loadLocaleFile(lang) {
     const url = new URL(`${lang}.json`, LOCALES_BASE_URL);
@@ -128,7 +129,10 @@ export async function initLocalization() {
 
 //switches language at runtime and re-applies translations to the whole document
 export async function setLanguage(lang) {
-    active_locale = (lang === FALLBACK_LANGUAGE) ? fallback_locale : await loadLocaleFile(lang);
+    requested_language = lang;
+    const locale = (lang === FALLBACK_LANGUAGE) ? fallback_locale : await loadLocaleFile(lang);
+    if (lang !== requested_language) return; //switched again while the file was loading
+    active_locale = locale;
     settings.language = lang;
     applyTranslationsToDOM();
 }

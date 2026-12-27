@@ -5,12 +5,13 @@ import { initTabs, bindDisplay, styledSpan } from "./display.js";
 import { applyConditions } from "./conditions.js";
 import { initLocalization, applyTranslationsToDOM, t, tHTML } from "./localization.js";
 import { initStatsPage } from "./stats_page.js";
-import { settings, setting_options } from "./content/settings.js";
+import { settings, isValidSetting } from "./content/settings.js";
 import { initTooltips, setTooltip } from "./tooltip.js";
 import { recalculateEffects } from "./effects.js";
 import { loadStoredSave, applySave, initSaves } from "./save.js";
+import { initSettingsMenu } from "./settings_menu.js";
 
-const version = "v0.0.6.2";
+const version = "v0.0.7.0";
 const changelog_link = document.getElementById("changelog-link");
 changelog_link.innerHTML = `&nbsp;${version}&nbsp;`
 
@@ -20,7 +21,7 @@ name_input.addEventListener("change", () => character.name = name_input.value.to
 
 async function init() {
     const save = loadStoredSave();
-    if (setting_options.language.includes(save?.settings.language)) settings.language = save.settings.language; //needed before the locale files load
+    if (isValidSetting("language", save?.settings.language)) settings.language = save.settings.language; //needed before the locale files load
     applyConditions();
 
     try {
@@ -46,6 +47,7 @@ async function init() {
         name_input.value = character.name;
     }
     initSaves(version);
+    initSettingsMenu();
 }
 
 init();

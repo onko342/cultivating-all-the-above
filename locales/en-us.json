@@ -127,7 +127,79 @@
       "import_invalid": "Invalid or corrupted save.",
       "import_newer": "Save is from a newer version. Try refreshing.",
       "confirm_import": "Replace current progress with this save?",
-      "confirm_replace_unreadable": "Overwrite the save that couldn't be loaded?"
+      "confirm_replace_unreadable": "Overwrite the save that couldn't be loaded?",
+      "confirm_reset": "This permanently resets all progress and settings! Type {text} to confirm.",
+      "reset_confirmation_text": "DELETE",
+      "reset_cancelled": "Text didn't match, your save is safe."
+    },
+    "settings": {
+      "title": "Settings",
+      "close": "Close",
+      "sections": {
+        "general": "General",
+        "display": "Display",
+        "saves": "Saves"
+      },
+      "names": {
+        "language": "Language",
+        "number_type": "Number type",
+        "compact_realms": "Compact realms",
+        "compact_bars": "Compact bars",
+        "autosave_interval": "Autosave frequency",
+        "save_name": "Save name",
+        "hard_reset": "Hard reset"
+      },
+      "options": {
+        "language": {
+          "en-us": "English (US)",
+          "zh-tw": "繁體中文 (台灣)"
+        },
+        "number_type": {
+          "standard": "1.23M",
+          "chinese_t": "123萬",
+          "chinese_s": "123万",
+          "scientific": "1.23e6",
+          "emoji": "12.3▫️"
+        },
+        "autosave_interval": {
+          "0": "Never",
+          "10": "10s",
+          "30": "30s",
+          "60": "1m",
+          "300": "5m",
+          "900": "15m"
+        }
+      },
+      "buttons": {
+        "hard_reset": "Delete save"
+      },
+      "tooltips": {
+        "compact_realms": "Shows two cultivation realms per line.",
+        "compact_bars": "Shows some resource bars in a more compact manner.",
+        "autosave_interval": "How often the game saves by itself. It also saves when you leave or hide the page, unless this is set to Never.",
+        "save_name": "File name of exported saves. The variables below are replaced with their values, and characters that aren't allowed in file names are removed. Leave it empty to go back to the default.",
+        "hard_reset": "Permanently deletes your save and all settings, then starts over. This removes all progress, export your save first if you might want it back!"
+      },
+      "save_name_table": {
+        "variable": "Variable",
+        "meaning": "Meaning",
+        "current_value": "Now"
+      },
+      "save_name_variables": {
+        "UTCYear": "Year (UTC)",
+        "UTCMonth": "Month (UTC)",
+        "UTCDay": "Day (UTC)",
+        "UTCHour": "Hour (UTC)",
+        "UTCMinute": "Minute (UTC)",
+        "localYear": "Year (your time)",
+        "localMonth": "Month (your time)",
+        "localDay": "Day (your time)",
+        "localHour": "Hour (your time)",
+        "localMinute": "Minute (your time)",
+        "second": "Second",
+        "playerName": "Your name"
+      },
+      "save_name_preview": "Example: {name}"
     }
   },
   "stats": {

@@ -2,10 +2,11 @@
 
 import { character } from "./character.js";
 import { leveling } from "./content/leveling.js";
-import { settings, setting_options } from "./content/settings.js";
+import { settings, isValidSetting } from "./content/settings.js";
 import { recalculateEffects } from "./effects.js";
 import { applyCompactSettings } from "./display.js";
 import { t } from "./localization.js";
+import { createSaveName } from "./save_name.js";
 import { getLatestSaveVersion, readSaveText } from "./save_upgrades.js";
 
 //Saving, loading, exporting and importing. Saves from older versions are upgraded in save_upgrades.js.
@@ -16,7 +17,6 @@ import { getLatestSaveVersion, readSaveText } from "./save_upgrades.js";
 //Every GitHub Pages site of the same account shares one localStorage, so the keys need the game's name in them
 const storage_key = "cultivating_all_the_above_save";
 const backup_key = "cultivating_all_the_above_save_backup"; //the save as it was before it was last upgraded or replaced
-const autosave_interval = 30000; //ms
 const message_duration = 4000; //ms
 
 const saved_character_values = ["name", "race", "gender", "height", "selected_title", "current_world"];
@@ -27,6 +27,7 @@ let game_version = "";
 let unreadable_save = null; //text of a stored save that couldn't be loaded. Nothing overwrites it without the player's permission
 let is_reloading = false; //an imported save is waiting to be loaded, so the current game must not be saved over it
 let message_timeout = null;
+let autosave_timer = null;
 
 function pick(source, keys) {
     return Object.fromEntries(keys.map((key) => [key, source[key]]));
@@ -63,8 +64,7 @@ function restoreValues(target, saved, keys = Object.keys(target)) {
 }
 
 function restoreSettings(saved) {
-    const usable_keys = getSettingKeys().filter((key) => !setting_options[key] || setting_options[key].includes(saved[key]));
-    restoreValues(settings, saved, usable_keys);
+    getSettingKeys().forEach((key) => settings.setSetting(key, saved[key])); //ignores missing values and ones that aren't allowed
 }
 
 //Puts save data of the latest version into the game
@@ -126,7 +126,43 @@ function storeSave() {
 }
 
 function autosave() {
-    if (!is_reloading && !unreadable_save) storeSave();
+    if (settings.autosave_interval > 0 && !is_reloading && !unreadable_save) storeSave();
+}
+
+//Call after changing the autosave frequency
+export function restartAutosave() {
+    clearInterval(autosave_timer);
+    if (settings.autosave_interval > 0) autosave_timer = setInterval(autosave, settings.autosave_interval * 1000);
+}
+
+//Puts the current settings into the stored save and leaves the progress in it alone. Without this, turning autosave off
+//would be forgotten on the next visit unless the player also saved manually.
+export function saveSettings() {
+    if (is_reloading || unreadable_save) return;
+    try {
+        const text = localStorage.getItem(storage_key);
+        const save = text === null ? createSave() : readSaveText(text);
+        save.settings = pick(settings, getSettingKeys());
+        localStorage.setItem(storage_key, JSON.stringify(save));
+    } catch (err) {
+        console.error("[save] Failed to save the settings:", err);
+        showMessage("save_failed", { stay: true });
+    }
+}
+
+//Deletes everything, including the settings and the backup, after the player has typed the confirmation text
+export function hardReset() {
+    const confirmation_text = t("ui.save.reset_confirmation_text");
+    const answer = prompt(t("ui.save.confirm_reset", { text: confirmation_text }));
+    if (answer === null) return;
+    if (answer.trim() !== confirmation_text) {
+        showMessage("reset_cancelled");
+        return;
+    }
+    is_reloading = true; //or the autosave on leaving the page would bring everything back
+    localStorage.removeItem(storage_key);
+    localStorage.removeItem(backup_key);
+    location.reload();
 }
 
 function saveManually() {
@@ -149,7 +185,7 @@ function exportSave() {
     const text = unreadable_save?.text ?? JSON.stringify(createSave());
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-    link.download = `cata-save-${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.json`;
+    link.download = `${createSaveName()}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     showMessage("exported");
@@ -198,7 +234,7 @@ export function initSaves(version) {
 
     if (unreadable_save) showMessage(unreadable_save.reason === "newer" ? "load_newer" : "load_invalid", { stay: true });
 
-    setInterval(autosave, autosave_interval);
+    restartAutosave();
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") autosave();
     });

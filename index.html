@@ -237,6 +237,14 @@
             </div>
         </section>
     </main>
+    <section id="settings-menu" class="floating-window" role="dialog" aria-labelledby="settings-title" hidden>
+        <header class="floating-window-header">
+            <span id="settings-title" data-i18n="ui.settings.title">Settings</span>
+            <button type="button" id="settings-close-button" class="floating-window-close" data-i18n-attr="aria-label:ui.settings.close">&times;</button>
+        </header>
+        <!--Filled by settings_menu.js from the definitions in content/settings.js-->
+        <div id="settings-content" class="floating-window-content"></div>
+    </section>
     <footer id="status-bar" class="status-bar">
         <div class="status-bar-left">
             <button class="status-item" id="settings-button" data-tooltip-key="ui.status_bar.settings_tooltip"><i class="material-symbols-outlined">settings</i></button>

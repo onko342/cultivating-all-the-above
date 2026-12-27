@@ -35,6 +35,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar,
     .resizable-box::-webkit-scrollbar,
     .tab-content-area::-webkit-scrollbar,
+    .floating-window-content::-webkit-scrollbar,
     .title-select-list::-webkit-scrollbar {
         width: 10px;
         height: 10px;
@@ -43,6 +44,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-track,
     .resizable-box::-webkit-scrollbar-track,
     .tab-content-area::-webkit-scrollbar-track,
+    .floating-window-content::-webkit-scrollbar-track,
     .title-select-list::-webkit-scrollbar-track {
         background: var(--bar-color);
     }
@@ -50,6 +52,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-thumb,
     .resizable-box::-webkit-scrollbar-thumb,
     .tab-content-area::-webkit-scrollbar-thumb,
+    .floating-window-content::-webkit-scrollbar-thumb,
     .title-select-list::-webkit-scrollbar-thumb {
         background: var(--bar-thumb);
     }
@@ -57,6 +60,7 @@ body {
         .dashboard-flex-container::-webkit-scrollbar-thumb:hover,
         .resizable-box::-webkit-scrollbar-thumb:hover,
         .tab-content-area::-webkit-scrollbar-thumb:hover,
+        .floating-window-content::-webkit-scrollbar-thumb:hover,
         .title-select-list::-webkit-scrollbar-thumb:hover {
             background: var(--bar-hover);
         }
@@ -64,6 +68,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-button,
     .resizable-box::-webkit-scrollbar-button,
     .tab-content-area::-webkit-scrollbar-button,
+    .floating-window-content::-webkit-scrollbar-button,
     .title-select-list::-webkit-scrollbar-button {
         display: none;
         width: 0;
@@ -75,6 +80,7 @@ body {
     .dashboard-flex-container,
     .resizable-box,
     .tab-content-area,
+    .floating-window-content,
     .title-select-list {
         scrollbar-width: thin;
         scrollbar-color: #4933ba var(--bar-color);
@@ -955,3 +961,292 @@ body {
     .tooltip-body p:last-child {
         margin-bottom: 0;
     }
+
+/* Windows that can be dragged and resized (see floating_window.js) */
+.floating-window {
+    position: fixed;
+    z-index: 200;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 460px;
+    max-height: calc(100vh - 60px); /* only until the player resizes it */
+    background: var(--box-gradient);
+    border: 5px outset var(--box-border-color);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+
+.floating-window-header {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 10px;
+    background: var(--bar-color);
+    border-bottom: 1px solid white;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+}
+
+.floating-window-close {
+    padding: 0 10px;
+    background: none;
+    border: none;
+    color: white;
+    font-family: inherit;
+    font-size: 22px;
+    line-height: 28px;
+    cursor: pointer;
+}
+
+    .floating-window-close:hover {
+        background: #6f74be;
+    }
+
+.floating-window-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+/* They cover the border, plus a bit of the outside to make them easier to grab */
+.resize-handle {
+    position: absolute;
+    touch-action: none;
+}
+
+.resize-handle-n,
+.resize-handle-s {
+    left: 0;
+    right: 0;
+    height: 8px;
+    cursor: ns-resize;
+}
+
+.resize-handle-e,
+.resize-handle-w {
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    cursor: ew-resize;
+}
+
+.resize-handle-ne,
+.resize-handle-se,
+.resize-handle-sw,
+.resize-handle-nw {
+    width: 14px;
+    height: 14px;
+}
+
+.resize-handle-n,
+.resize-handle-ne,
+.resize-handle-nw {
+    top: -8px;
+}
+
+.resize-handle-s,
+.resize-handle-se,
+.resize-handle-sw {
+    bottom: -8px;
+}
+
+.resize-handle-e,
+.resize-handle-ne,
+.resize-handle-se {
+    right: -8px;
+}
+
+.resize-handle-w,
+.resize-handle-nw,
+.resize-handle-sw {
+    left: -8px;
+}
+
+.resize-handle-nw,
+.resize-handle-se {
+    cursor: nwse-resize;
+}
+
+.resize-handle-ne,
+.resize-handle-sw {
+    cursor: nesw-resize;
+}
+
+/* Settings menu */
+#settings-content {
+    container-type: inline-size; /* the number of columns depends on the window's width, not the screen's */
+    padding: 4px 12px 10px;
+}
+
+.settings-heading {
+    margin: 6px 0 4px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--box-border-color);
+    font-size: 17px;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .settings-heading:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 32px;
+}
+
+@container (min-width: 780px) {
+    .settings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Name on the left, control on the right. A control that doesn't fit next to the name goes below it. */
+.setting-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2px 14px;
+    min-height: 34px;
+    font-size: 14px;
+}
+
+    .setting-row > :last-child {
+        margin-left: auto;
+    }
+
+.setting-name.has-tooltip {
+    text-decoration: underline dotted rgba(255, 255, 255, 0.6);
+    text-underline-offset: 3px;
+    cursor: help;
+}
+
+.setting-dropdown,
+.setting-text,
+.setting-button {
+    box-sizing: border-box;
+    height: 26px;
+    padding: 0 8px;
+    background: var(--bar-color);
+    border: 1px solid var(--box-border-color);
+    border-radius: 3px;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.setting-dropdown,
+.setting-button {
+    cursor: pointer;
+}
+
+    .setting-dropdown:hover,
+    .setting-button:hover {
+        background-color: #6f74be;
+    }
+
+.setting-row-text .setting-text {
+    flex: 1 1 200px;
+    min-width: 0;
+}
+
+.setting-selection {
+    display: flex;
+    background: var(--bar-color);
+    border: 1px solid var(--box-border-color);
+    border-radius: 3px;
+}
+
+.setting-selection-option {
+    position: relative;
+    padding: 0 7px;
+    line-height: 24px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+    .setting-selection-option:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    .setting-selection-option:has(input:checked) {
+        background: #5a68c9;
+        outline: 1px solid white;
+        border-radius: 2px;
+    }
+
+    /* Still there for the keyboard and screen readers */
+    .setting-selection-option input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .setting-selection-option:has(input:focus-visible) {
+        outline: 2px solid var(--bar-hover);
+    }
+
+.setting-toggle {
+    position: relative;
+    box-sizing: border-box;
+    width: 44px;
+    height: 22px;
+    padding: 0;
+    background: #0d1140;
+    border: 1px solid var(--box-border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+    .setting-toggle::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 16px;
+        background: var(--bar-thumb);
+        border-radius: 3px;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .setting-toggle[aria-checked="true"] {
+        background: #2f9e6b;
+    }
+
+        .setting-toggle[aria-checked="true"]::before {
+            background: white;
+            transform: translateX(20px);
+        }
+
+.setting-slider {
+    display: flex;
+    flex: 0 1 280px;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.setting-slider-range {
+    flex: 1;
+    min-width: 60px;
+    accent-color: var(--bar-hover);
+}
+
+.setting-slider-limit {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+.setting-slider-value {
+    width: 80px;
+    text-align: right;
+}
