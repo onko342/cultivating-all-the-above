@@ -198,6 +198,10 @@ body {
     white-space: nowrap;
 }
 
+.save-message {
+    margin-left: 8px;
+}
+
 .status-bar i {
     display: block;
 }

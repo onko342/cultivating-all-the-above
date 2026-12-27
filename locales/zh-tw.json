@@ -117,6 +117,17 @@
       "import_tooltip": "匯入",
       "changelog_tooltip": "更新日誌（不會被翻譯，請自行用Google翻譯）",
       "hitscounter_tooltip": "遊玩次數（今日 UTC+8 / 總共）"
+    },
+    "save": {
+      "saved": "已存檔。",
+      "exported": "已匯出。",
+      "save_failed": "存檔失敗！請匯出以保留進度。",
+      "load_invalid": "無法讀取存檔，可能已損壞。自動存檔已關閉。",
+      "load_newer": "存檔來自較新版本。自動存檔已關閉，請重新整理。",
+      "import_invalid": "存檔無效或已損壞。",
+      "import_newer": "存檔來自較新版本，請重新整理。",
+      "confirm_import": "要用此存檔取代目前進度嗎？",
+      "confirm_replace_unreadable": "要覆寫無法讀取的存檔嗎？"
     }
   },
   "stats": {
