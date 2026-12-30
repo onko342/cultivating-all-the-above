@@ -2,7 +2,11 @@
 
 import { character } from "./character.js";
 import { titles } from "./content/titles.js";
-import { updateAllDisplays } from "./display.js";
+import { getRarityName } from "./content/rarities.js";
+import { styledSpan, updateAllDisplays } from "./display.js";
+import { tHTML } from "./localization.js";
+import { logMessage, tooltipSpan } from "./message_log.js";
+import { getTitleTooltip } from "./stats_page.js";
 
 //Title effects are applied to the character under this source name in the bonus tables and perk sources
 const effect_source = "titles";
@@ -91,5 +95,10 @@ export function addTitle(title_id) {
     if (character.titles.includes(title_id)) return false;
     character.titles.push(title_id);
     recalculateEffects();
+
+    const title = titles[title_id];
+    logMessage("breakthrough", () => tHTML("log.title_gained", {
+        title: tooltipSpan("title", styledSpan("rarity", getRarityName(title.rarity), title.getName())),
+    }), { tooltips: { title: () => getTitleTooltip(title_id) } });
     return true;
 }

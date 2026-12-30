@@ -100,8 +100,48 @@
       "tab_panel_arts": "法術（主動，之後可能會有自動化的選項）"
     },
     "log_box": {
-      "DUMMY-ENTRY-COMMENT-1": "The entries below are PLACEHOLDERS for actual content",
-      "tab_panel_log": "日誌"
+      "types": {
+        "breakthrough": {
+          "button": "突破",
+          "name": "突破",
+          "description": "實力的重大躍進，例如大境界突破和階級提升，以及與成長相關的獨特解鎖，包括新的稱號和技能。"
+        },
+        "progression": {
+          "button": "進展",
+          "name": "進展",
+          "description": "穩定的提升，例如等級、技能等級和小境界。"
+        },
+        "events": {
+          "button": "事件",
+          "name": "事件",
+          "description": "與世界相關的事件，包括路途的進展和新的地點。"
+        },
+        "combat": {
+          "button": "戰鬥",
+          "name": "戰鬥",
+          "description": "戰鬥中的每一個行動。"
+        },
+        "loot": {
+          "button": "掉落",
+          "name": "掉落",
+          "description": "從敵人身上獲得的物品。"
+        },
+        "activities": {
+          "button": "活動",
+          "name": "活動",
+          "description": "關於製作、採集和其他工作的訊息。"
+        },
+        "rare": {
+          "button": "稀有",
+          "name": "稀有",
+          "description": "任何類型的稀有訊息，只要原本的類型或此類型其中之一開啟，就會持續顯示。"
+        },
+        "notice": {
+          "button": "通知",
+          "name": "通知",
+          "description": "存檔、提示和其他關於遊戲本身的訊息。"
+        }
+      }
     },
     "misc_box": {
       "tab_button_paths": "路途",
@@ -138,6 +178,7 @@
       "sections": {
         "general": "一般",
         "display": "顯示",
+        "message_log": "訊息日誌",
         "saves": "存檔"
       },
       "names": {
@@ -147,7 +188,16 @@
         "compact_bars": "精簡狀態條",
         "autosave_interval": "自動存檔頻率",
         "save_name": "存檔名稱",
-        "hard_reset": "完全重置"
+        "hard_reset": "完全重置",
+        "log_limit_breakthrough": "突破",
+        "log_limit_progression": "進展",
+        "log_limit_events": "事件",
+        "log_limit_combat": "戰鬥",
+        "log_limit_loot": "掉落",
+        "log_limit_activities": "活動",
+        "log_limit_rare": "稀有",
+        "log_limit_notice": "通知",
+        "purge_messages": "清除訊息"
       },
       "options": {
         "language": {
@@ -171,14 +221,18 @@
         }
       },
       "buttons": {
-        "hard_reset": "刪除存檔"
+        "hard_reset": "刪除存檔",
+        "purge_messages": "清除"
       },
       "tooltips": {
         "compact_realms": "每行顯示兩個修練境界。",
         "compact_bars": "以更精簡的方式顯示部分資源條。",
         "autosave_interval": "遊戲自動存檔的頻率。離開或隱藏頁面時也會存檔，除非設為「永不」。",
         "save_name": "匯出存檔的檔案名稱。下列變數會被替換成對應的值，檔名不允許的字元會被移除。留空則恢復預設值。",
-        "hard_reset": "永久刪除存檔和所有設定，並重新開始。這會清除所有進度，如果之後可能想恢復，請先匯出存檔！"
+        "hard_reset": "永久刪除存檔和所有設定，並重新開始。這會清除所有進度，如果之後可能想恢復，請先匯出存檔！",
+        "log_limit": "保留的「{type}」訊息數量。超過時會刪除最舊的訊息。",
+        "log_limit_rare": "保留的稀有訊息數量。稀有訊息不會計入其原本類型的上限。",
+        "purge_messages": "刪除訊息日誌中的所有訊息。"
       },
       "save_name_table": {
         "variable": "變數",
@@ -298,9 +352,13 @@
     }
   },
   "log": {
+    "error": "系統發生錯誤：{message}",
+    "level_up": "你的等級提升至 {level}。",
+    "rank_up": "突破！你已晉升至 {rank} 階。",
+    "rank_line": "你目前的階位是 {rank}。",
+    "title_gained": "你獲得了稱號「{title}」。",
     "DUMMY-ENTRY-COMMENT-1": "Below: PLACEHOLDER example of item gain text",
-    "item_gained": "獲得了 {item} x{count}.",
-    "rank_line": "你目前的階位是{rank}."
+    "item_gained": "獲得了 {item} x{count}."
   },
   "titles": {
     "default_id": {

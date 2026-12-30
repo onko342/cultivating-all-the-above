@@ -205,14 +205,10 @@
 
         <section>
             <div id="log-box" class="game-box resizable-box" data-fade-until="box_log">
-                <div class="tab-container">
-                    <div class="tab-content-area">
-                        <!--Only one tab here (no buttons): just the logs-->
-                        <!--Log filtering logic separate-->
-                        <div class="tab-panel active-tab" data-tab-panel="log">
-                            <div data-i18n="ui.log_box.tab_panel_log">MESSAGE LOG</div>
-                        </div>
-                    </div>
+                <!--Messages and filter buttons are added by message_log.js-->
+                <div class="log-container">
+                    <div id="log-messages" class="log-messages" role="log"></div>
+                    <div id="log-filters" class="log-filters"></div>
                 </div>
             </div>
 
@@ -252,7 +248,6 @@
             <button class="status-item" id="export-button" data-tooltip-key="ui.status_bar.export_tooltip"><i class="material-symbols-outlined">download</i></button>
             <button class="status-item" id="import-button" data-tooltip-key="ui.status_bar.import_tooltip"><i class="material-symbols-outlined">upload</i></button>
             <div class="status-item" id="changelog-button" data-tooltip-key="ui.status_bar.changelog_tooltip"><a id="changelog-link" href="changelog.html" target="_blank"></a></div>
-            <div class="status-item save-message" id="save-message" role="status"></div>
         </div>
         <div class="status-bar-right">
             <img src="https://hitscounter.dev/api/hit?url=https%3A%2F%2Fonko342.github.io%2Fcultivating-all-the-above%2F&label=&icon=play-fill&color=%238540f5&message=&style=flat&tz=Asia%2FTaipei" data-tooltip-key="ui.status_bar.hitscounter_tooltip">

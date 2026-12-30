@@ -1,7 +1,9 @@
 ﻿"use strict";
 
 import { character } from "../character.js";
-import { updateDisplay, updateAllDisplays } from "../display.js";
+import { formatNumber, styledSpan, updateDisplay, updateAllDisplays } from "../display.js";
+import { tHTML } from "../localization.js";
+import { logMessage } from "../message_log.js";
 import { refreshTooltip } from "../tooltip.js";
 
 export const leveling = {};
@@ -37,9 +39,9 @@ leveling.rank_thresholds = [
     },
     {
         rank: "d", subranks: [
-            { min_level: 100, suffix: "-" },
-            { min_level: 130, suffix: "" },
-            { min_level: 160, suffix: "+" },
+            { min_level: 100, suffix: "--" },
+            { min_level: 130, suffix: "-" },
+            { min_level: 160, suffix: "" },
             { min_level: 190, suffix: "+" },
             { min_level: 220, suffix: "++" },
         ]
@@ -134,6 +136,24 @@ leveling.getRank = function (level) {
     return leveling.getSubrank(level).rank;
 };
 
+//A subrank's name in its rank's style, e.g. "F+"
+leveling.getSubrankSpan = function ({ rank, suffix }) {
+    return styledSpan("rank", rank, rank.toUpperCase() + suffix);
+};
+
+//One message for the level and one for the rank, however many levels were gained at once
+function logLevelUp(old_level, new_level) {
+    logMessage("progression", () => tHTML("log.level_up", { level: formatNumber(new_level, 9) }));
+
+    const old_subrank = leveling.getSubrank(old_level);
+    const new_subrank = leveling.getSubrank(new_level);
+    if (new_subrank.rank !== old_subrank.rank) {
+        logMessage("breakthrough", () => tHTML("log.rank_up", { rank: leveling.getSubrankSpan(new_subrank) }));
+    } else if (new_subrank.min_level !== old_subrank.min_level) {
+        logMessage("progression", () => tHTML("log.rank_line", { rank: leveling.getSubrankSpan(new_subrank) }));
+    }
+}
+
 leveling.getXPToLevel = function (level) {
     if (level < 10) {
         // G-rank progression: Lv. 0-9 (0 is H)
@@ -157,13 +177,13 @@ leveling.getXPToLevel = function (level) {
 
 leveling.addXP = function (XP) {
     leveling.current_xp += XP;
-    let leveled_up = false;
+    const old_level = leveling.character_level;
     while (leveling.current_xp >= leveling.getXPToLevel(leveling.character_level)) {
         leveling.current_xp -= leveling.getXPToLevel(leveling.character_level);
         leveling.character_level += 1;
-        leveled_up = true;
     }
-    if (leveled_up) {
+    if (leveling.character_level > old_level) {
+        logLevelUp(old_level, leveling.character_level);
         updateAllDisplays(); //level requirements of conditions may now be met
         refreshTooltip();
     }

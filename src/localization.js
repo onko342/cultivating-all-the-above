@@ -6,7 +6,7 @@ const LOCALES_BASE_URL = new URL("../locales/", import.meta.url);
 const FALLBACK_LANGUAGE = "en-us";
 
 let active_locale = {};
-let fallback_locale = {};
+let fallback_locale = { log: { error: "The system has encountered an error: {message}" } }; //replaced once loaded. This text also has to work when loading fails
 let requested_language = null; //latest language passed to setLanguage
 
 async function loadLocaleFile(lang) {

@@ -67,7 +67,7 @@ function getTitleEffectSections(title) {
 }
 
 //title_id "" (or an id that no longer exists) is the "no title" case
-function getTitleTooltip(title_id) {
+export function getTitleTooltip(title_id) {
     const title = titles[title_id];
     if (!title) {
         return {
@@ -392,20 +392,16 @@ function initStatGroups() {
     });
 }
 
-function getSubrankSpan(subrank) {
-    return styledSpan("rank", subrank.rank, subrank.rank.toUpperCase() + subrank.suffix);
-}
-
 function getLevelTooltip() {
     const level = leveling.character_level;
     const subrank = leveling.getSubrank(level);
 
-    const rows = [[t("tooltips.level.rank_label"), unwrapHTML(getSubrankSpan(subrank))]];
+    const rows = [[t("tooltips.level.rank_label"), unwrapHTML(leveling.getSubrankSpan(subrank))]];
     if (subrank.next) {
         rows.push([
             t("tooltips.level.next_rank_label"),
             tHTML("tooltips.level.next_rank_value", {
-                rank: getSubrankSpan(subrank.next),
+                rank: leveling.getSubrankSpan(subrank.next),
                 level: formatNumber(subrank.next.min_level, 9),
             }),
         ]);

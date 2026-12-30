@@ -5,7 +5,8 @@ import { leveling } from "./content/leveling.js";
 import { settings, isValidSetting } from "./content/settings.js";
 import { recalculateEffects } from "./effects.js";
 import { applyCompactSettings } from "./display.js";
-import { t } from "./localization.js";
+import { t, tHTML } from "./localization.js";
+import { applyLogSettings, logError, logMessage } from "./message_log.js";
 import { createSaveName } from "./save_name.js";
 import { getLatestSaveVersion, readSaveText } from "./save_upgrades.js";
 
@@ -17,7 +18,6 @@ import { getLatestSaveVersion, readSaveText } from "./save_upgrades.js";
 //Every GitHub Pages site of the same account shares one localStorage, so the keys need the game's name in them
 const storage_key = "cultivating_all_the_above_save";
 const backup_key = "cultivating_all_the_above_save_backup"; //the save as it was before it was last upgraded or replaced
-const message_duration = 4000; //ms
 
 const saved_character_values = ["name", "race", "gender", "height", "selected_title", "current_world"];
 const saved_character_groups = ["misc_stats", "box_unlocks", "tab_unlocks", "global_flags"];
@@ -26,7 +26,6 @@ const saved_resources = ["health", "stamina", "mana", "inner_qi", "spirit"]; //c
 let game_version = "";
 let unreadable_save = null; //text of a stored save that couldn't be loaded. Nothing overwrites it without the player's permission
 let is_reloading = false; //an imported save is waiting to be loaded, so the current game must not be saved over it
-let message_timeout = null;
 let autosave_timer = null;
 
 function pick(source, keys) {
@@ -88,6 +87,7 @@ export function applySave(save) {
 
     leveling.addXP(0); //levels up if the XP requirements have become lower
     applyCompactSettings(); //also updates all displays
+    applyLogSettings();
 }
 
 //Reads the stored save and upgrades it to the latest version. Returns null if there is none or it can't be used.
@@ -106,11 +106,12 @@ export function loadStoredSave() {
     }
 }
 
-function showMessage(key, { stay = false } = {}) {
-    const element = document.getElementById("save-message");
-    element.textContent = t(`ui.save.${key}`);
-    clearTimeout(message_timeout);
-    if (!stay) message_timeout = setTimeout(() => element.textContent = "", message_duration);
+function logSaveNotice(key) {
+    logMessage("notice", () => tHTML(`ui.save.${key}`));
+}
+
+function logSaveError(key) {
+    logError(() => t(`ui.save.${key}`));
 }
 
 //Returns whether it worked
@@ -120,7 +121,7 @@ function storeSave() {
         return true;
     } catch (err) {
         console.error("[save] Failed to save:", err);
-        showMessage("save_failed", { stay: true });
+        logSaveError("save_failed");
         return false;
     }
 }
@@ -146,7 +147,7 @@ export function saveSettings() {
         localStorage.setItem(storage_key, JSON.stringify(save));
     } catch (err) {
         console.error("[save] Failed to save the settings:", err);
-        showMessage("save_failed", { stay: true });
+        logSaveError("save_failed");
     }
 }
 
@@ -156,7 +157,7 @@ export function hardReset() {
     const answer = prompt(t("ui.save.confirm_reset", { text: confirmation_text }));
     if (answer === null) return;
     if (answer.trim() !== confirmation_text) {
-        showMessage("reset_cancelled");
+        logSaveNotice("reset_cancelled");
         return;
     }
     is_reloading = true; //or the autosave on leaving the page would bring everything back
@@ -172,12 +173,12 @@ function saveManually() {
             if (unreadable_save.text !== null) localStorage.setItem(backup_key, unreadable_save.text);
         } catch (err) {
             console.error("[save] Failed to back up:", err);
-            showMessage("save_failed", { stay: true });
+            logSaveError("save_failed");
             return;
         }
         unreadable_save = null;
     }
-    if (storeSave()) showMessage("saved");
+    if (storeSave()) logSaveNotice("saved");
 }
 
 function exportSave() {
@@ -188,7 +189,7 @@ function exportSave() {
     link.download = `${createSaveName()}.json`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    showMessage("exported");
+    logSaveNotice("exported");
 }
 
 async function importSave(file) {
@@ -197,7 +198,7 @@ async function importSave(file) {
         save = readSaveText(await file.text());
     } catch (err) {
         console.error("[save] Failed to import:", err);
-        showMessage(err.reason === "newer" ? "import_newer" : "import_invalid");
+        logSaveError(err.reason === "newer" ? "import_newer" : "import_invalid");
         return;
     }
     if (!confirm(t("ui.save.confirm_import"))) return;
@@ -207,7 +208,7 @@ async function importSave(file) {
         localStorage.setItem(storage_key, JSON.stringify(save));
     } catch (err) {
         console.error("[save] Failed to import:", err);
-        showMessage("save_failed", { stay: true });
+        logSaveError("save_failed");
         return;
     }
     //starting over from the stored save is the only way to be sure nothing of the current game is left behind
@@ -232,7 +233,7 @@ export function initSaves(version) {
     document.getElementById("export-button").addEventListener("click", exportSave);
     document.getElementById("import-button").addEventListener("click", () => file_input.click());
 
-    if (unreadable_save) showMessage(unreadable_save.reason === "newer" ? "load_newer" : "load_invalid", { stay: true });
+    if (unreadable_save) logSaveError(unreadable_save.reason === "newer" ? "load_newer" : "load_invalid");
 
     restartAutosave();
     document.addEventListener("visibilitychange", () => {

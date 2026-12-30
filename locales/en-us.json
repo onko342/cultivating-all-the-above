@@ -100,8 +100,48 @@
       "tab_panel_arts": "MYSTICAL ARTS (active, automation may come later)"
     },
     "log_box": {
-      "DUMMY-ENTRY-COMMENT-1": "The entries below are PLACEHOLDERS for actual content",
-      "tab_panel_log": "MESSAGE LOG"
+      "types": {
+        "breakthrough": {
+          "button": "BRKT",
+          "name": "Breakthrough",
+          "description": "Major leaps in power such as major cultivation realms and rank increases, and unique progression-related unlocks including new titles and skills."
+        },
+        "progression": {
+          "button": "PROG",
+          "name": "Progression",
+          "description": "Steady improvement, such as levels, skill levels, and minor cultivation stages."
+        },
+        "events": {
+          "button": "EVNT",
+          "name": "Events",
+          "description": "Events relating to the world, including updates on your path and new locations."
+        },
+        "combat": {
+          "button": "CMBT",
+          "name": "Combat",
+          "description": "Every action taken during a fight."
+        },
+        "loot": {
+          "button": "LOOT",
+          "name": "Loot",
+          "description": "Items obtained from enemies."
+        },
+        "activities": {
+          "button": "ACTV",
+          "name": "Activities",
+          "description": "Messages about crafting, gathering, and other work."
+        },
+        "rare": {
+          "button": "RARE",
+          "name": "Rare",
+          "description": "Rare messages of any type, they stay visible as long as either the base type or this is on."
+        },
+        "notice": {
+          "button": "NTCE",
+          "name": "Notice",
+          "description": "Saves, tips, and other messages about the game itself."
+        }
+      }
     },
     "misc_box": {
       "tab_button_paths": "PATH",
@@ -138,6 +178,7 @@
       "sections": {
         "general": "General",
         "display": "Display",
+        "message_log": "Message Log",
         "saves": "Saves"
       },
       "names": {
@@ -147,7 +188,16 @@
         "compact_bars": "Compact bars",
         "autosave_interval": "Autosave frequency",
         "save_name": "Save name",
-        "hard_reset": "Hard reset"
+        "hard_reset": "Hard reset",
+        "log_limit_breakthrough": "Breakthrough",
+        "log_limit_progression": "Progression",
+        "log_limit_events": "Events",
+        "log_limit_combat": "Combat",
+        "log_limit_loot": "Loot",
+        "log_limit_activities": "Activities",
+        "log_limit_rare": "Rare",
+        "log_limit_notice": "Notice",
+        "purge_messages": "Purge Messages"
       },
       "options": {
         "language": {
@@ -171,14 +221,18 @@
         }
       },
       "buttons": {
-        "hard_reset": "Delete save"
+        "hard_reset": "Delete save",
+        "purge_messages": "Purge"
       },
       "tooltips": {
         "compact_realms": "Shows two cultivation realms per line.",
         "compact_bars": "Shows some resource bars in a more compact manner.",
         "autosave_interval": "How often the game saves by itself. It also saves when you leave or hide the page, unless this is set to Never.",
         "save_name": "File name of exported saves. The variables below are replaced with their values, and characters that aren't allowed in file names are removed. Leave it empty to go back to the default.",
-        "hard_reset": "Permanently deletes your save and all settings, then starts over. This removes all progress, export your save first if you might want it back!"
+        "hard_reset": "Permanently deletes your save and all settings, then starts over. This removes all progress, export your save first if you might want it back!",
+        "log_limit": "How many {type} messages are kept. The oldest ones are deleted beyond that.",
+        "log_limit_rare": "How many rare messages are kept. Rare messages don't count towards the cap of their own type.",
+        "purge_messages": "Deletes all messages in the message log."
       },
       "save_name_table": {
         "variable": "Variable",
@@ -298,9 +352,13 @@
     }
   },
   "log": {
-    "DUMMY-ENTRY-COMMENT-1": "Below: PLACEHOLDERS",
-    "item_gained": "You gained {item} x{count}.",
-    "rank_line": "Your current rank is {rank}."
+    "error": "The system has encountered an error: {message}",
+    "level_up": "You are now level {level}.",
+    "rank_up": "Breakthrough! You have reached rank {rank}.",
+    "rank_line": "Your current rank is {rank}.",
+    "title_gained": "You have gained the title {title}.",
+    "DUMMY-ENTRY-COMMENT-1": "Below: PLACEHOLDER example of item gain text",
+    "item_gained": "You gained {item} x{count}."
   },
   "titles": {
     "default_id": {

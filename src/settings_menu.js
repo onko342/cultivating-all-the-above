@@ -1,9 +1,11 @@
 "use strict";
 
 import { settings, setting_definitions, setting_sections, isValidSetting } from "./content/settings.js";
+import { message_types } from "./content/message_types.js";
 import { applyCompactSettings, formatNumber, updateAllDisplays } from "./display.js";
 import { makeFloatingWindow } from "./floating_window.js";
-import { applyTranslationsToDOM, escapeHTML, setLanguage, tHTML } from "./localization.js";
+import { applyTranslationsToDOM, escapeHTML, setLanguage, t, tHTML } from "./localization.js";
+import { applyLogSettings, logError, purgeMessages, refreshMessages } from "./message_log.js";
 import { hardReset, restartAutosave, saveSettings } from "./save.js";
 import { createSaveName, getSaveNameVariables } from "./save_name.js";
 import { hideTooltip, refreshTooltip, setTooltip } from "./tooltip.js";
@@ -12,23 +14,36 @@ import { hideTooltip, refreshTooltip, setTooltip } from "./tooltip.js";
 
 //What has to happen after a setting was changed
 const setting_effects = {
-    language: updateAllDisplays,
-    number_type: updateAllDisplays,
+    language: refreshAllText,
+    number_type: refreshAllText,
     compact_realms: applyCompactSettings,
     compact_bars: applyCompactSettings,
     autosave_interval: restartAutosave,
+    ...Object.fromEntries(message_types.map((type) => [`log_limit_${type}`, applyLogSettings])),
 };
+
+function refreshAllText() {
+    updateAllDisplays();
+    refreshMessages();
+}
 
 const button_actions = {
     hard_reset: hardReset,
+    purge_messages: purgeMessages,
 };
 
 //Tooltips that need more than the text at ui.settings.tooltips.<key>
 const tooltip_builders = {
     save_name: getSaveNameTooltip,
+    ...Object.fromEntries(message_types.map((type) => [`log_limit_${type}`, () => getLogLimitTooltip(type)])),
 };
 
 const controls = {}; //setting key -> { element, refresh }. refresh() makes the control show the setting's current value
+
+function getLogLimitTooltip(type) {
+    const text_key = type === "rare" ? "log_limit_rare" : "log_limit";
+    return { body: tHTML(`ui.settings.tooltips.${text_key}`, { type: t(`ui.log_box.types.${type}.name`) }) };
+}
 
 function getSaveNameTooltip() {
     const rows = Object.entries(getSaveNameVariables()).map(([name, value]) => [
@@ -58,6 +73,7 @@ async function changeSetting(key, value) {
             saveSettings();
         } catch (err) {
             console.error(`[settings] Failed to change "${key}":`, err);
+            logError(err.message);
         }
     }
     refreshControls(); //all of them, since the language and number type also affect how others look

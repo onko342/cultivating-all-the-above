@@ -1,6 +1,13 @@
 "use strict";
 
+import { message_types } from "./message_types.js";
+
 const default_save_name = "cata-save-${UTCYear}-${UTCMonth}-${UTCDay}T${UTCHour}-${UTCMinute}-${second}";
+
+//One setting per message type of the message log: forEachMessageType("log_limit_", 100) -> { log_limit_breakthrough: 100, ... }
+function forEachMessageType(prefix, value) {
+    return Object.fromEntries(message_types.map((type) => [prefix + type, value]));
+}
 
 //Current values, starting out as the defaults. All of them are saved.
 export const settings = {
@@ -10,10 +17,13 @@ export const settings = {
     compact_bars: false, //show ST/MP and QI/SP bars two per line (XP and HP always get their own line)
     autosave_interval: 30, //seconds, 0 = never
     save_name: default_save_name, //file name of exported saves, see save_name.js for the variables
+    ...forEachMessageType("log_show_", true), //whether the type's filter button is on
+    ...forEachMessageType("log_limit_", 100), //how many messages of the type are kept
     //other settings here
 }
 
 //How each setting is shown in the settings menu and which values it accepts. Every setting needs an entry here.
+//Settings that aren't in setting_sections don't show up in the menu, such as the message log's filters.
 //Names are at ui.settings.names.<key> and option texts at ui.settings.options.<key>.<option> in the locale files.
 //has_tooltip: hovering the name shows ui.settings.tooltips.<key>
 //
@@ -32,12 +42,16 @@ export const setting_definitions = {
     autosave_interval: { type: "selection", options: [0, 10, 30, 60, 300, 900], has_tooltip: true },
     save_name: { type: "text", max_length: 200, default: default_save_name, has_tooltip: true },
     hard_reset: { type: "button", has_tooltip: true },
+    ...forEachMessageType("log_show_", { type: "toggle" }),
+    purge_messages: { type: "button", has_tooltip: true },
+    ...forEachMessageType("log_limit_", { type: "slider", min: 10, max: 500, step: 10, has_tooltip: true }),
 }
 
 //Sections of the settings menu, in order. Headings are at ui.settings.sections.<id>
 export const setting_sections = [
     { id: "general", settings: ["language", "number_type"] },
     { id: "display", settings: ["compact_realms", "compact_bars"] },
+    { id: "message_log", settings: [...message_types.map((type) => `log_limit_${type}`), "purge_messages"] },
     { id: "saves", settings: ["autosave_interval", "save_name", "hard_reset"] },
 ];
 

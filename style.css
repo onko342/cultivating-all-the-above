@@ -35,6 +35,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar,
     .resizable-box::-webkit-scrollbar,
     .tab-content-area::-webkit-scrollbar,
+    .log-messages::-webkit-scrollbar,
     .floating-window-content::-webkit-scrollbar,
     .title-select-list::-webkit-scrollbar {
         width: 10px;
@@ -44,6 +45,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-track,
     .resizable-box::-webkit-scrollbar-track,
     .tab-content-area::-webkit-scrollbar-track,
+    .log-messages::-webkit-scrollbar-track,
     .floating-window-content::-webkit-scrollbar-track,
     .title-select-list::-webkit-scrollbar-track {
         background: var(--bar-color);
@@ -52,6 +54,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-thumb,
     .resizable-box::-webkit-scrollbar-thumb,
     .tab-content-area::-webkit-scrollbar-thumb,
+    .log-messages::-webkit-scrollbar-thumb,
     .floating-window-content::-webkit-scrollbar-thumb,
     .title-select-list::-webkit-scrollbar-thumb {
         background: var(--bar-thumb);
@@ -60,6 +63,7 @@ body {
         .dashboard-flex-container::-webkit-scrollbar-thumb:hover,
         .resizable-box::-webkit-scrollbar-thumb:hover,
         .tab-content-area::-webkit-scrollbar-thumb:hover,
+        .log-messages::-webkit-scrollbar-thumb:hover,
         .floating-window-content::-webkit-scrollbar-thumb:hover,
         .title-select-list::-webkit-scrollbar-thumb:hover {
             background: var(--bar-hover);
@@ -68,6 +72,7 @@ body {
     .dashboard-flex-container::-webkit-scrollbar-button,
     .resizable-box::-webkit-scrollbar-button,
     .tab-content-area::-webkit-scrollbar-button,
+    .log-messages::-webkit-scrollbar-button,
     .floating-window-content::-webkit-scrollbar-button,
     .title-select-list::-webkit-scrollbar-button {
         display: none;
@@ -80,6 +85,7 @@ body {
     .dashboard-flex-container,
     .resizable-box,
     .tab-content-area,
+    .log-messages,
     .floating-window-content,
     .title-select-list {
         scrollbar-width: thin;
@@ -174,6 +180,84 @@ body {
     background: #3f60a3;
 }
 
+/* Message log. The gap around the messages makes them look boxed in */
+.log-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.log-messages {
+    flex: 1;
+    min-height: 0;
+    margin: 6px 6px 3px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #181d62;
+    border: 1px solid var(--box-border-color);
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.log-message {
+    padding: 1px 8px;
+    overflow-wrap: anywhere;
+}
+
+    /* Lines only between messages that are shown */
+    .log-message:not([hidden]) ~ .log-message:not([hidden]) {
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+.log-message-error {
+    color: #ff8f88;
+}
+
+/* Small separate toggles in one row, so they don't look like tabs */
+.log-filters {
+    display: flex;
+    flex-shrink: 0;
+    margin: 0 6px 3px;
+}
+
+/* All buttons are equally wide, since the borders are added on top of the shared width */
+.log-filter-slot {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+    /* The gaps are borders because browsers round those to whole screen pixels. With "gap", some would be a pixel wider than others
+       when the zoom or display scaling isn't 100% */
+    .log-filter-slot + .log-filter-slot {
+        border-left: 2px solid transparent;
+    }
+
+.log-filter-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: rgba(10, 13, 50, 0.45);
+    border: 1px solid rgba(174, 231, 251, 0.35);
+    border-radius: 2px;
+    color: rgba(255, 255, 255, 0.55);
+    font-family: inherit;
+    font-size: 12px; /* four letters just fit an eighth of the box */
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+    .log-filter-button.is-active {
+        background: #4f7fc4;
+        border-color: var(--box-border-color);
+        color: white;
+    }
+
+    .log-filter-button:hover {
+        border-color: white;
+    }
+
 .status-bar {
     position: fixed;
     left: 0;
@@ -202,10 +286,6 @@ body {
 
 .status-item {
     white-space: nowrap;
-}
-
-.save-message {
-    margin-left: 8px;
 }
 
 .status-bar i {
@@ -1206,16 +1286,21 @@ body {
     transition: background-color 0.15s ease;
 }
 
+    /* The gap around the square is a transparent border, since browsers round borders to the same number of screen pixels
+       on every side. Offsets are rounded separately, which made the gap uneven when the zoom or display scaling isn't 100% */
     .setting-toggle::before {
         content: "";
         position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 18px;
-        height: 16px;
-        background: var(--bar-thumb);
-        border-radius: 3px;
-        transition: transform 0.15s ease, background-color 0.15s ease;
+        box-sizing: border-box;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 22px;
+        border: 2px solid transparent;
+        background-color: var(--bar-thumb); /* not the "background" shorthand, it would reset background-clip */
+        background-clip: padding-box;
+        border-radius: 5px; /* 3px on the visible square */
+        transition: left 0.15s ease, background-color 0.15s ease;
     }
 
     .setting-toggle[aria-checked="true"] {
@@ -1223,8 +1308,8 @@ body {
     }
 
         .setting-toggle[aria-checked="true"]::before {
-            background: white;
-            transform: translateX(20px);
+            background-color: white;
+            left: calc(100% - 22px);
         }
 
 .setting-slider {

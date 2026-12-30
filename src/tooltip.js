@@ -56,6 +56,12 @@ export function hideTooltip() {
     if (box) box.hidden = true;
 }
 
+//Call before removing or refilling an element: closes the visible tooltip if it belongs to something inside, since its
+//mouseout would never fire. A tooltip held open with Ctrl stays until Ctrl is released.
+export function releaseTooltips(element) {
+    if (state.owner && !state.ctrl_held && element.contains(state.owner)) hideTooltip();
+}
+
 //Static tooltips: an element with data-tooltip-key="some.locale.key" shows that locale text, no registration needed
 function getKeyedContent(element) {
     const key = element.dataset?.tooltipKey;
